@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tribal Wars - Estratégia Completa</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #1a0f07;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #e0d6c2;
+            padding: 10px;
+        }
+        .game-container {
+            background: #3e2415;
+            border: 3px solid #8b6914;
+            border-radius: 15px;
+            max-width: 900px;
+            width: 100%;
+            padding: 15px;
+            box-shadow: 0 0 40px rgba(139, 105, 20, 0.5);
+        }
+        h1 {
+            text-align: center;
+            color: #f0c060;
+            text-shadow: 2px 2px 4px #000;
+            margin-bottom: 8px;
+            font-size: 1.6rem;
+        }
+        .resources {
+            display: flex;
+            justify-content: space-around;
+            background: #1f130a;
+            padding: 8px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border: 1px solid #6b4e1a;
+            flex-wrap: wrap;
+            gap: 4px;
+            font-size: 0.85rem;
+        }
+        .resource { text-align: center; font-weight: bold; display: flex; align-items: center; gap: 3px; }
+        .resource-icon { font-size: 1.2rem; }
+        .resource-value { color: #ffd700; font-size: 1rem; min-width: 40px; }
+        .main-layout { display: flex; gap: 10px; flex-wrap: wrap; }
+        .left-panel { flex: 1.2; min-width: 300px; }
+        .right-panel { flex: 0.8; min-width: 300px; }
+        .section-title {
+            color: #f0c060;
+            text-align: center;
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+            border-bottom: 1px solid #6b4e1a;
+            padding-bottom: 4px;
+        }
+        .village-info {
+            background: #1f130a;
+            padding: 8px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border: 1px solid #6b4e1a;
+            text-align: center;
+            font-size: 0.85rem;
+        }
+        .buildings {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+        .building-card {
+            background: #2b1a0f;
+            border: 2px solid #6b4e1a;
+            border-radius: 8px;
+            padding: 6px;
+            flex: 1 1 90px;
+            text-align: center;
+            transition: all 0.2s;
+            font-size: 0.7rem;
+        }
+        .building-card:hover { border-color: #f0c060; }
+        .building-icon { font-size: 1.5rem; display: block; }
+        .building-name { font-weight: bold; color: #f0c060; font-size: 0.7rem; }
+        .building-card button {
+            margin-top: 3px;
+            padding: 3px 6px;
+            background: #8b6914;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            font-size: 0.65rem;
+            transition: background 0.2s;
+        }
+        .building-card button:hover:not(:disabled) { background: #b8941e; }
+        .building-card button:disabled { opacity: 0.4; cursor: not-allowed; }
+        .queue-info { font-size: 0.65rem; color: #ff9800; }
+
+        /* Tropas */
+        .troops-section {
+            background: #1f130a;
+            border: 1px solid #6b4e1a;
+            border-radius: 8px;
+            padding: 8px;
+            margin-bottom: 8px;
+        }
+        .troop-list { display: flex; gap: 6px; flex-wrap: wrap; }
+        .troop-card {
+            background: #2b1a0f;
+            border: 1px solid #6b4e1a;
+            border-radius: 6px;
+            padding: 6px;
+            flex: 1 1 70px;
+            text-align: center;
+            font-size: 0.65rem;
+        }
+        .troop-icon { font-size: 1.3rem; display: block; }
+        .troop-name { color: #f0c060; font-weight: bold; font-size: 0.65rem; }
+        .troop-count { color: #ffd700; font-size: 0.8rem; }
+        .troop-card button {
+            margin-top: 3px;
+            padding: 2px 6px;
+            background: #4a6741;
+            color: #fff;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 0.6rem;
+            width: 100%;
+        }
+        .troop-card button:hover { background: #5a8a4a; }
+        .troop-card button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        /* Mapa */
+        .map-container {
+            background: #1f130a;
+            border: 1px solid #6b4e1a;
+            border-radius: 8px;
+            padding: 8px;
+            margin-bottom: 8px;
+        }
+        .map-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            grid-template-rows: repeat(4, 1fr);
+            gap: 3px;
+            aspect-ratio: 5/4;
+        }
+        .map-cell {
+            background: #2d5a27;
+            border: 1px solid #4a7c3f;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s;
+        }
+        .map-cell.player-village {
+            background: #3e6b89;
+            border-color: #5b9bd5;
+            box-shadow: 0 0 10px rgba(91, 155, 213, 0.5);
+        }
+        .map-cell:hover { transform: scale(1.08); z-index: 2; }
+        .map-cell .tooltip {
+            display: none;
+            position: absolute;
+            bottom: 110%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1f130a;
+            border: 1px solid #f0c060;
+            border-radius: 6px;
+            padding: 5px 7px;
+            font-size: 0.6rem;
+            white-space: nowrap;
+            z-index: 10;
+            pointer-events: none;
+        }
+        .map-cell:hover .tooltip { display: block; }
+        .map-cell .indicator {
+            position: absolute;
+            bottom: 1px;
+            right: 2px;
+            font-size: 0.5rem;
+            color: #ffd700;
+        }
+        .map-cell .incoming-attack {
+            position: absolute;
+            top: 1px;
+            left: 2px;
+            font-size: 0.6rem;
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+        .selected-info {
+            background: #2b1a0f;
+            border: 1px solid #f0c060;
+            border-radius: 6px;
+            padding: 8px;
+            margin-top: 6px;
+            font-size: 0.75rem;
+        }
+        .selected-info button {
+            margin: 3px 2px;
+            padding: 4px 8px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.65rem;
+            transition: all 0.2s;
+        }
+        .btn-attack { background: #8b2020; color: #fff; }
+        .btn-attack:hover { background: #c0392b; }
+        .btn-spy { background: #3a3a8b; color: #fff; }
+        .btn-spy:hover { background: #5a5ac0; }
+        .btn-siege { background: #6b3a00; color: #fff; }
+        .btn-siege:hover { background: #9b5a00; }
+        .btn-raid { background: #4a6b00; color: #fff; }
+        .btn-raid:hover { background: #6a9b00; }
+        .selected-info button:disabled { opacity: 0.4; cursor: not-allowed; }
+        .battle-log {
+            background: #1f130a;
+            padding: 6px;
+            border-radius: 8px;
+            margin-top: 6px;
+            border: 1px solid #6b4e1a;
+            max-height: 100px;
+            overflow-y: auto;
+            font-size: 0.65rem;
+            color: #ccc;
+        }
+        .win { color: #4caf50; font-weight: bold; }
+        .lose { color: #f44336; font-weight: bold; }
+        .spy { color: #9b59b6; }
+        .incoming { color: #e67e22; font-weight: bold; }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <h1>⚔️ Tribal Wars ⚔️</h1>
+    <div class="resources">
+        <div class="resource"><span class="resource-icon">🪵</span> Madeira: <span class="resource-value" id="wood">100</span></div>
+        <div class="resource"><span class="resource-icon">⛏️</span> Argila: <span class="resource-value" id="clay">100</span></div>
+        <div class="resource"><span class="resource-icon">🔩</span> Ferro: <span class="resource-value" id="iron">50</span></div>
+        <div class="resource"><span class="resource-icon">👥</span> Pop: <span id="pop">0</span>/<span id="maxPop">50</span></div>
+        <div class="resource"><span class="resource-icon">⚡</span> Tropas: <span id="totalTroops">0</span></div>
+    </div>
+
+    <div class="main-layout">
+        <div class="left-panel">
+            <div class="village-info">
+                🏰 Aldeia do Jogador | Pontos: <span id="playerPoints">26</span> | Força militar: <span id="militaryPower">0</span>
+            </div>
+            <div class="section-title">⚒️ Edifícios</div>
+            <div class="buildings">
+                <div class="building-card">
+                    <span class="building-icon">🏛️</span>
+                    <div class="building-name">Quartel General</div>
+                    <div>Nv <span id="hqLevel">1</span></div>
+                    <div><span id="hqCost">90/90/40</span></div>
+                    <div class="queue-info" id="hqQueue"></div>
+                    <button onclick="upgradeBuilding('headquarters')">Construir</button>
+                </div>
+                <div class="building-card">
+                    <span class="building-icon">🏕️</span>
+                    <div class="building-name">Quartel</div>
+                    <div>Nv <span id="barracksLevel">1</span></div>
+                    <div><span id="barracksCost">100/60/30</span></div>
+                    <div class="queue-info" id="barracksQueue"></div>
+                    <button onclick="upgradeBuilding('barracks')">Construir</button>
+                </div>
+                <div class="building-card">
+                    <span class="building-icon">🌾</span>
+                    <div class="building-name">Fazenda</div>
+                    <div>Nv <span id="farmLevel">1</span></div>
+                    <div><span id="farmCost">60/40/20</span></div>
+                    <div class="queue-info" id="farmQueue"></div>
+                    <button onclick="upgradeBuilding('farm')">Construir</button>
+                </div>
+                <div class="building-card">
+                    <span class="building-icon">🏰</span>
+                    <div class="building-name">Muralha</div>
+                    <div>Nv <span id="wallLevel">0</span></div>
+                    <div><span id="wallCost">/</span></div>
+                    <div class="queue-info" id="wallQueue"></div>
+                    <button id="wallBtn" onclick="upgradeBuilding('wall')">Construir</button>
+                </div>
+            </div>
+
+            <div class="section-title">🛡️ Tropas na Aldeia</div>
+            <div class="troops-section">
+                <div class="troop-list">
+                    <div class="troop-card">
+                        <span class="troop-icon">🗡️</span>
+                        <div class="troop-name">Lanceiro</div>
+                        <div class="troop-count" id="spearCount">0</div>
+                        <div>Custo: <span id="spearCost">60/40/20</span></div>
+                        <button onclick="recruitTroop('spear')">Recrutar</button>
+                    </div>
+                    <div class="troop-card">
+                        <span class="troop-icon">⚔️</span>
+                        <div class="troop-name">Espadachim</div>
+                        <div class="troop-count" id="swordCount">0</div>
+                        <div>Custo: <span id="swordCost">80/50/40</span></div>
+                        <button onclick="recruitTroop('sword')">Recrutar</button>
+                    </div>
+                    <div class="troop-card">
+                        <span class="troop-icon">🏇</span>
+                        <div class="troop-name">Cavaleiro</div>
+                        <div class="troop-count" id="knightCount">0</div>
+                        <div>Custo: <span id="knightCost">120/60/80</span></div>
+                        <button onclick="recruitTroop('knight')">Recrutar</button>
+                    </div>
+                    <div class="troop-card">
+                        <span class="troop-icon">🏹</span>
+                        <div class="troop-name">Arqueiro</div>
+                        <div class="troop-count" id="archerCount">0</div>
+                        <div>Custo: <span id="archerCost">70/80/30</span></div>
+                        <button onclick="recruitTroop('archer')">Recrutar</button>
+                    </div>
+                    <div class="troop-card">
+                        <span class="troop-icon">🕵️</span>
+                        <div class="troop-name">Batedor</div>
+                        <div class="troop-count" id="scoutCount">0</div>
+                        <div>Custo: <span id="scoutCost">100/60/80</span></div>
+                        <button onclick="recruitTroop('scout')">Recrutar</button>
+                    </div>
+                    <div class="troop-card">
+                        <span class="troop-icon">🐏</span>
+                        <div class="troop-name">Aríete</div>
+                        <div class="troop-count" id="ramCount">0</div>
+                        <div>Custo: <span id="ramCost">200/120/150</span></div>
+                        <button onclick="recruitTroop('ram')">Recrutar</button>
+                    </div>
+                </div>
+            </div>
+            <div class="battle-log" id="battleLog">📜 Registro:<br><span style="color:#888;">Recrute tropas e ataque!</span></div>
+        </div>
+
+        <div class="right-panel">
+            <div class="section-title">🗺️ Mapa do Território</div>
+            <div class="map-container">
+                <div class="map-grid" id="mapGrid"></div>
+            </div>
+            <div class="selected-info" id="selectedInfo">
+                <span style="color:#888;">Clique em uma aldeia no mapa</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// ================== ESTADO DO JOGO ==================
+const gameState = {
+    playerPosition: { x: 2, y: 1 },
+    resources: { wood: 500, clay: 500, iron: 300 },
+    population: 0,
+    maxPopulation: 50,
+    buildings: {
+        headquarters: { level: 1, baseCost: { wood: 90, clay: 90, iron: 40 } },
+        barracks: { level: 1, baseCost: { wood: 100, clay: 60, iron: 30 } },
+        farm: { level: 1, baseCost: { wood: 60, clay: 40, iron: 20 } },
+        wall: { level: 0, baseCost: { wood: 120, clay: 100, iron: 80 } }
+    },
+    buildQueue: {},
+    // Tropas na aldeia
+    troops: { spear: 0, sword: 0, knight: 0, archer: 0, scout: 0, ram: 0 },
+    troopStats: {
+        spear: { name: "Lanceiro", attack: 10, defense: 15, speed: 18, carry: 20, pop: 1, icon: "🗡️", baseCost: {wood:60,clay:40,iron:20} },
+        sword: { name: "Espadachim", attack: 20, defense: 10, speed: 22, carry: 25, pop: 1, icon: "⚔️", baseCost: {wood:80,clay:50,iron:40} },
+        knight: { name: "Cavaleiro", attack: 35, defense: 8, speed: 40, carry: 40, pop: 2, icon: "🏇", baseCost: {wood:120,clay:60,iron:80} },
+        archer: { name: "Arqueiro", attack: 15, defense: 20, speed: 15, carry: 15, pop: 1, icon: "🏹", baseCost: {wood:70,clay:80,iron:30} },
+        scout: { name: "Batedor", attack: 2, defense: 1, speed: 50, carry: 0, pop: 1, icon: "🕵️", baseCost: {wood:100,clay:60,iron:80} },
+        ram: { name: "Aríete", attack: 5, defense: 30, speed: 8, carry: 0, pop: 3, icon: "🐏", baseCost: {wood:200,clay:120,iron:150} }
+    },
+    // Ataques em andamento
+    outgoingAttacks: [], // { targetIndex, troops, attackType, arrivalTime, returnTime }
+    incomingAttacks: [], // { fromVillageIndex, troops, arrivalTime, attackType }
+    mapVillages: [],
+    selectedVillageIndex: null,
+    cooldowns: {},
+    battleLog: [],
+    mapSize: { cols: 5, rows: 4 }
+};
+
+// ================== GERAÇÃO DO MAPA ==================
+function generateMapVillages() {
+    const villages = [];
+    const names = [
+        "Aldeia Verde","Vila das Pedras","Tribo do Rio","Fortaleza Norte","Acampamento Sul",
+        "Vila dos Ventos","Tribo da Colina","Aldeia Oculta","Vila dos Lagos","Tribo do Fogo",
+        "Aldeia da Névoa","Vila dos Carvalho","Tribo do Gelo","Aldeia Serena","Vila dos Falcões",
+        "Tribo dos Lobos","Aldeia da Aurora","Vila dos Cervos","Tribo do Abismo","Vila dos Sábios"
+    ];
+    const icons = ["🏚️","⛺","🏘️","🏰","🏯","🛖","🏡","🏚️","⛺","🏘️","🏰","🏯","🛖","🏡","🏚️","⛺","🏘️","🏰","🏯","🛖"];
+    for (let i = 0; i < 20; i++) {
+        const difficulty = Math.floor(Math.random() * 3) + 1; // 1 a 3
+        villages.push({
+            id: i, name: names[i], icon: icons[i], difficulty: difficulty,
+            points: 30 + difficulty * 15 + Math.floor(Math.random() * 20),
+            resources: { wood: 50 + Math.random() * 150, clay: 50 + Math.random() * 150, iron: 20 + Math.random() * 80 },
+            troops: { spear: Math.floor(Math.random()*8)*difficulty, sword: Math.floor(Math.random()*5)*difficulty,
+                      knight: Math.floor(Math.random()*2)*difficulty, archer: Math.floor(Math.random()*5)*difficulty,
+                      scout: Math.floor(Math.random()*3), ram: Math.floor(Math.random()*2) },
+            regenerationTime: 180000,
+            lastSacked: 0,
+            timesSacked: 0,
+            wallLevel: Math.floor(Math.random() * difficulty * 3),
+            spyInfo: null // Informações reveladas por espionagem
+        });
+    }
+    return villages;
+}
+
+// ================== INICIALIZAÇÃO ==================
+function initGame() {
+    loadGame();
+    if (!gameState.mapVillages || gameState.mapVillages.length === 0) {
+        gameState.mapVillages = generateMapVillages();
+    }
+    if (!gameState.outgoingAttacks) gameState.outgoingAttacks = [];
+    if (!gameState.incomingAttacks) gameState.incomingAttacks = [];
+    if (!gameState.troops) gameState.troops = { spear:0, sword:0, knight:0, archer:0, scout:0, ram:0 };
+    if (!gameState.buildings.wall) gameState.buildings.wall = { level:0, baseCost:{wood:120,clay:100,iron:80} };
+    renderAll();
+    startResourceGeneration();
+    startBuildQueueChecker();
+    startMapResourceRegeneration();
+    startAttackProcessor();
+    startEnemyAI();
+}
+
+// ================== RECURSOS ==================
+function startResourceGeneration() {
+    setInterval(() => {
+        const hqB = gameState.buildings.headquarters.level * 2;
+        const farmB = gameState.buildings.farm.level * 1.5;
+        const barB = gameState.buildings.barracks.level * 0.5;
+        gameState.resources.wood += 3 + hqB;
+        gameState.resources.clay += 3 + farmB;
+        gameState.resources.iron += 1 + barB;
+        gameState.maxPopulation = 50 + (gameState.buildings.farm.level - 1) * 30;
+        const usedPop = calculateUsedPopulation();
+        gameState.population = Math.min(usedPop, gameState.maxPopulation);
+        saveGame();
+        renderResources();
+    }, 3000);
+}
+
+function startMapResourceRegeneration() {
+    setInterval(() => {
+        let changed = false;
+        for (const v of gameState.mapVillages) {
+            if (v.lastSacked > 0 && (Date.now() - v.lastSacked) > v.regenerationTime) {
+                v.resources.wood = 50 + Math.random() * 150;
+                v.resources.clay = 50 + Math.random() * 150;
+                v.resources.iron = 20 + Math.random() * 80;
+                v.lastSacked = 0;
+                v.timesSacked = 0;
+                v.spyInfo = null;
+                changed = true;
+            }
+        }
+        if (changed) { saveGame(); renderMap(); if (gameState.selectedVillageIndex !== null) renderSelectedInfo(); }
+    }, 10000);
+}
+
+// ================== TROPAS ==================
+function calculateUsedPopulation() {
+    let pop = 0;
+    for (const [type, count] of Object.entries(gameState.troops)) {
+        pop += count * gameState.troopStats[type].pop;
+    }
+    return pop;
+}
+
+function getTroopCost(type) {
+    const base = gameState.troopStats[type].baseCost;
+    const lvl = gameState.buildings.barracks.level;
+    return {
+        wood: Math.floor(base.wood * (1 + lvl * 0.1)),
+        clay: Math.floor(base.clay * (1 + lvl * 0.1)),
+        iron: Math.floor(base.iron * (1 + lvl * 0.1))
+    };
+}
+
+function recruitTroop(type) {
+    const cost = getTroopCost(type);
+    const usedPop = calculateUsedPopulation();
+    const stats = gameState.troopStats[type];
+
+    if (gameState.resources.wood < cost.wood || gameState.resources.clay < cost.clay || gameState.resources.iron < cost.iron) {
+        addBattleLog(`❌ Recursos insuficientes para ${stats.name}!`);
+        return;
+    }
+    if (usedPop + stats.pop > gameState.maxPopulation) {
+        addBattleLog(`❌ População máxima atingida! Construa mais fazendas.`);
+        return;
+    }
+    if (gameState.buildings.barracks.level < 1) {
+        addBattleLog(`❌ Construa o Quartel primeiro!`);
+        return;
+    }
+
+    gameState.resources.wood -= cost.wood;
+    gameState.resources.clay -= cost.clay;
+    gameState.resources.iron -= cost.iron;
+    gameState.troops[type] = (gameState.troops[type] || 0) + 1;
+
+    addBattleLog(`✅ ${stats.name} recrutado!`);
+    saveGame();
+    renderAll();
+}
+
+function calculateMilitaryPower(troops) {
+    let power = 0;
+    for (const [type, count] of Object.entries(troops)) {
+        const stats = gameState.troopStats[type];
+        power += count * (stats.attack + stats.defense);
+    }
+    return power;
+}
+
+// ================== CONSTRUÇÃO ==================
+function getBuildingCost(buildingKey) {
+    const building = gameState.buildings[buildingKey];
+    if (!building) return { wood: 999, clay: 999, iron: 999 };
+    const lvl = building.level;
+    const base = building.baseCost;
+    return {
+        wood: Math.floor(base.wood * (1 + lvl * 0.5)),
+        clay: Math.floor(base.clay * (1 + lvl * 0.5)),
+        iron: Math.floor(base.iron * (1 + lvl * 0.5))
+    };
+}
+
+function upgradeBuilding(buildingKey) {
+    const building = gameState.buildings[buildingKey];
+    if (!building) return;
+    const cost = getBuildingCost(buildingKey);
+    if (gameState.buildQueue[buildingKey]) { addBattleLog(`⏳ ${getName(buildingKey)} já em construção!`); return; }
+    if (gameState.resources.wood < cost.wood || gameState.resources.clay < cost.clay || gameState.resources.iron < cost.iron) {
+        addBattleLog(`❌ Recursos insuficientes!`); return;
+    }
+    gameState.resources.wood -= cost.wood;
+    gameState.resources.clay -= cost.clay;
+    gameState.resources.iron -= cost.iron;
+    const buildTime = 5000 + building.level * 2000;
+    gameState.buildQueue[buildingKey] = { endTime: Date.now() + buildTime, level: building.level + 1 };
+    addBattleLog(`⚒️ Construindo ${getName(buildingKey)} nível ${building.level + 1}...`);
+    saveGame(); renderAll();
+}
+
+function checkBuildQueue() {
+    const now = Date.now(); let changed = false;
+    for (const [key, queue] of Object.entries(gameState.buildQueue)) {
+        if (now >= queue.endTime) {
+            gameState.buildings[key].level = queue.level;
+            delete gameState.buildQueue[key];
+            addBattleLog(`✅ ${getName(key)} nível ${queue.level} concluído!`);
+            changed = true;
+        }
+    }
+    gameState.maxPopulation = 50 + (gameState.buildings.farm.level - 1) * 30;
+    if (changed) { saveGame(); renderAll(); }
+}
+
+function startBuildQueueChecker() { setInterval(checkBuildQueue, 1000); }
+function getFormattedQueueTime(key) {
+    const q = gameState.buildQueue[key]; if (!q) return '';
+    return `⏳ ${Math.ceil(Math.max(0, q.endTime - Date.now()) / 1000)}s`;
+}
+function getName(key) {
+    switch(key) { case 'headquarters': return 'QG'; case 'barracks': return 'Quartel'; case 'farm': return 'Fazenda'; case 'wall': return 'Muralha'; default: return key; }
+}
+
+// ================== ATAQUES ==================
+function calculateDistance(fromPos, toIndex) {
+    const toY = Math.floor(toIndex / gameState.mapSize.cols);
+    const toX = toIndex % gameState.mapSize.cols;
+    return Math.abs(fromPos.x - toX) + Math.abs(fromPos.y - toY);
+}
+
+function calculateTravelTime(distance, troops) {
+    let slowestSpeed = 999;
+    for (const [type, count] of Object.entries(troops)) {
+        if (count > 0) {
+            slowestSpeed = Math.min(slowestSpeed, gameState.troopStats[type].speed);
+        }
+    }
+    if (slowestSpeed === 999) return 0;
+    // Tempo base: distância * (60 / velocidade) segundos
+    return Math.max(5, distance * (60 / slowestSpeed));
+}
+
+function getAvailableTroops() {
+    return { ...gameState.troops }; // Cópia das tropas na aldeia
+}
+
+function selectVillage(index) {
+    gameState.selectedVillageIndex = index;
+    renderSelectedInfo();
+    renderMap();
+}
+
+function sendAttack(attackType) {
+    if (gameState.selectedVillageIndex === null) return;
+    const targetVillage = gameState.mapVillages[gameState.selectedVillageIndex];
+    const playerIndex = gameState.playerPosition.y * gameState.mapSize.cols + gameState.playerPosition.x;
+    if (gameState.selectedVillageIndex === playerIndex) {
+        addBattleLog(`❌ Não pode atacar sua própria aldeia!`); return;
+    }
+
+    const availableTroops = getAvailableTroops();
+    const totalTroops = Object.values(availableTroops).reduce((a,b)=>a+b,0);
+    if (totalTroops === 0) {
+        addBattleLog(`❌ Você não tem tropas! Recrute primeiro.`); return;
+    }
+
+    // Verifica cooldown
+    const now = Date.now();
+    if (gameState.cooldowns[targetVillage.id] && now < gameState.cooldowns[targetVillage.id]) {
+        const remaining = Math.ceil((gameState.cooldowns[targetVillage.id] - now) / 1000);
+        addBattleLog(`⏳ Aguarde ${remaining}s para atacar ${targetVillage.name}!`); return;
+    }
+
+    // Para ataque normal/raid, precisa de tropas de ataque
+    if (attackType === 'attack' || attackType === 'raid') {
+        const attackTroops = availableTroops.spear + availableTroops.sword + availableTroops.knight + availableTroops.archer;
+        if (attackTroops === 0) {
+            addBattleLog(`❌ Você precisa de Lanceiros, Espadachins, Cavaleiros ou Arqueiros!`); return;
+        }
+    }
+    // Para espionagem, precisa de batedores
+    if (attackType === 'spy') {
+        if (availableTroops.scout === 0) {
+            addBattleLog(`❌ Você precisa de Batedores para espionar!`); return;
+        }
+    }
+    // Para cerco, precisa de aríetes
+    if (attackType === 'siege') {
+        if (availableTroops.ram === 0) {
+            addBattleLog(`❌ Você precisa de Aríetes para cercar!`); return;
+        }
+    }
+
+    const distance = calculateDistance(gameState.playerPosition, gameState.selectedVillageIndex);
+    const travelTime = calculateTravelTime(distance, availableTroops);
+
+    // Remove tropas da aldeia
+    const sentTroops = { ...availableTroops };
+    for (const type of Object.keys(gameState.troops)) {
+        gameState.troops[type] = 0;
+    }
+
+    const arrivalTime = now + travelTime * 1000;
+    gameState.outgoingAttacks.push({
+        targetIndex: gameState.selectedVillageIndex,
+        troops: sentTroops,
+        attackType: attackType,
+        arrivalTime: arrivalTime,
+        returnTime: arrivalTime + travelTime * 1000,
+        distance: distance
+    });
+
+    const typeNames = { attack: 'Ataque', raid: 'Saque Rápido', spy: 'Espionagem', siege: 'Cerco' };
+    addBattleLog(`⚔️ ${typeNames[attackType]} enviado para ${targetVillage.name}! Chegada em ${travelTime}s`);
+    gameState.cooldowns[targetVillage.id] = now + 30000;
+    saveGame(); renderAll();
+}
+
+function processAttacks() {
+    const now = Date.now();
+    let changed = false;
+
+    // Processa ataques que chegam ao destino
+    for (let i = gameState.outgoingAttacks.length - 1; i >= 0; i--) {
+        const attack = gameState.outgoingAttacks[i];
+        if (now >= attack.arrivalTime && !attack.processed) {
+            attack.processed = true;
+            resolveAttack(attack);
+            changed = true;
+        }
+    }
+
+    // Processa retornos
+    for (let i = gameState.outgoingAttacks.length - 1; i >= 0; i--) {
+        const attack = gameState.outgoingAttacks[i];
+        if (attack.processed && now >= attack.returnTime) {
+            // Tropas retornam
+            for (const [type, count] of Object.entries(attack.troops)) {
+                gameState.troops[type] = (gameState.troops[type] || 0) + count;
+            }
+            addBattleLog(`🏠 Tropas retornaram da expedição!`);
+            gameState.outgoingAttacks.splice(i, 1);
+            changed = true;
+        }
+    }
+
+    // Processa ataques inimigos chegando
+    for (let i = gameState.incomingAttacks.length - 1; i >= 0; i--) {
+        const attack = gameState.incomingAttacks[i];
+        if (now >= attack.arrivalTime) {
+            resolveIncomingAttack(attack);
+            gameState.incomingAttacks.splice(i, 1);
+            changed = true;
+        }
+    }
+
+    if (changed) { saveGame(); renderAll(); }
+}
+
+function resolveAttack(attack) {
+    const targetVillage = gameState.mapVillages[attack.targetIndex];
+    const playerPower = calculateMilitaryPower(attack.troops);
+    const enemyPower = calculateMilitaryPower(targetVillage.troops) + targetVillage.wallLevel * 10;
+
+    const playerRoll = playerPower * (Math.random() * 0.5 + 0.75);
+    const enemyRoll = enemyPower * (Math.random() * 0.5 + 0.75);
+
+    const typeNames = { attack: 'Ataque', raid: 'Saque Rápido', spy: 'Espionagem', siege: 'Cerco' };
+
+    if (attack.attackType === 'spy') {
+        // Espionagem
+        const spyPower = attack.troops.scout * 2;
+        const enemyScouts = targetVillage.troops.scout || 0;
+        if (spyPower > enemyScouts * 1.5) {
+            targetVillage.spyInfo = {
+                troops: { ...targetVillage.troops },
+                resources: { ...targetVillage.resources },
+                wallLevel: targetVillage.wallLevel,
+                revealedAt: Date.now()
+            };
+            addBattleLog(`🕵️ Espionagem bem-sucedida em ${targetVillage.name}! Clique na aldeia para ver detalhes.`);
+        } else {
+            // Perde batedores
+            const lostScouts = Math.floor(attack.troops.scout * 0.5);
+            attack.troops.scout = Math.max(0, attack.troops.scout - lostScouts);
+            addBattleLog(`💀 ${lostScouts} Batedores perdidos em ${targetVillage.name}! Espionagem falhou.`);
+        }
+    } else if (attack.attackType === 'siege') {
+        // Cerco: reduz muralha
+        const ramPower = attack.troops.ram * 15 + playerPower * 0.3;
+        if (ramPower > enemyPower * 0.5) {
+            const wallReduction = Math.floor(attack.troops.ram * 0.8);
+            targetVillage.wallLevel = Math.max(0, targetVillage.wallLevel - wallReduction);
+            addBattleLog(`🐏 Cerco em ${targetVillage.name}: Muralha reduzida em ${wallReduction} níveis!`);
+        } else {
+            addBattleLog(`💀 Cerco em ${targetVillage.name} falhou! As defesas eram muito fortes.`);
+        }
+    } else if (playerRoll > enemyRoll) {
+        // Vitória
+        const resourceMultiplier = attack.attackType === 'raid' ? 1.5 : 1.0;
+        const lootWood = Math.min(targetVillage.resources.wood, Math.floor((Math.random() * 40 + 15) * resourceMultiplier));
+        const lootClay = Math.min(targetVillage.resources.clay, Math.floor((Math.random() * 40 + 15) * resourceMultiplier));
+        const lootIron = Math.min(targetVillage.resources.iron, Math.floor((Math.random() * 20 + 8) * resourceMultiplier));
+        targetVillage.resources.wood -= lootWood;
+        targetVillage.resources.clay -= lootClay;
+        targetVillage.resources.iron -= lootIron;
+        targetVillage.lastSacked = Date.now();
+        targetVillage.timesSacked++;
+        targetVillage.spyInfo = null;
+
+        // Perdas de tropas
+        const losses = Math.floor(Object.values(attack.troops).reduce((a,b)=>a+b,0) * 0.15);
+        applyTroopLosses(attack.troops, losses);
+
+        gameState.resources.wood += lootWood;
+        gameState.resources.clay += lootClay;
+        gameState.resources.iron += lootIron;
+        addBattleLog(`🏆 ${typeNames[attack.attackType]} em ${targetVillage.name}: Vitória! +${lootWood}🪵 +${lootClay}⛏️ +${lootIron}🔩`);
+    } else {
+        // Derrota
+        const losses = Math.floor(Object.values(attack.troops).reduce((a,b)=>a+b,0) * 0.4);
+        applyTroopLosses(attack.troops, losses);
+        addBattleLog(`💀 ${typeNames[attack.attackType]} em ${targetVillage.name}: Derrota! ${losses} tropas perdidas.`);
+    }
+    saveGame();
+}
+
+function resolveIncomingAttack(attack) {
+    const enemyPower = calculateMilitaryPower(attack.troops);
+    const playerDefense = calculateMilitaryPower(gameState.troops) + gameState.buildings.wall.level * 12;
+    const playerRoll = playerDefense * (Math.random() * 0.5 + 0.75);
+    const enemyRoll = enemyPower * (Math.random() * 0.5 + 0.75);
+
+    if (enemyRoll > playerRoll) {
+        const lootWood = Math.min(gameState.resources.wood, Math.floor(Math.random() * 30 + 10));
+        const lootClay = Math.min(gameState.resources.clay, Math.floor(Math.random() * 30 + 10));
+        const lootIron = Math.min(gameState.resources.iron, Math.floor(Math.random() * 15 + 5));
+        gameState.resources.wood -= lootWood;
+        gameState.resources.clay -= lootClay;
+        gameState.resources.iron -= lootIron;
+        const losses = Math.floor(Object.values(gameState.troops).reduce((a,b)=>a+b,0) * 0.2);
+        applyTroopLosses(gameState.troops, losses);
+        addBattleLog(`⚠️ <span class="incoming">Sua aldeia foi atacada!</span> Perdeu recursos e ${losses} tropas!`);
+    } else {
+        addBattleLog(`🛡️ <span class="win">Defesa bem-sucedida!</span> Inimigos repelidos.`);
+    }
+    saveGame();
+}
+
+function applyTroopLosses(troopsObj, totalLosses) {
+    const types = Object.keys(troopsObj).filter(t => troopsObj[t] > 0);
+    let remaining = totalLosses;
+    for (const type of types) {
+        if (remaining <= 0) break;
+        const loss = Math.min(troopsObj[type], Math.ceil(remaining / types.length));
+        troopsObj[type] -= loss;
+        remaining -= loss;
+    }
+}
+
+function startAttackProcessor() { setInterval(processAttacks, 1000); }
+
+// ================== IA INIMIGA ==================
+function startEnemyAI() {
+    setInterval(() => {
+        const playerIndex = gameState.playerPosition.y * gameState.mapSize.cols + gameState.playerPosition.x;
+        // Chance de uma aldeia atacar o jogador
+        for (const village of gameState.mapVillages) {
+            if (village.id === playerIndex) continue;
+            const totalEnemyTroops = Object.values(village.troops).reduce((a,b)=>a+b,0);
+            if (totalEnemyTroops < 5) continue;
+            const now = Date.now();
+            const lastAttack = village._lastEnemyAttack || 0;
+            if (now - lastAttack < 60000) continue; // Máximo 1 ataque por minuto
+            if (Math.random() < 0.05) { // 5% de chance a cada 10 segundos
+                const attackTroops = {};
+                for (const type of Object.keys(village.troops)) {
+                    const count = village.troops[type];
+                    if (count > 0) attackTroops[type] = Math.max(1, Math.floor(count * 0.4));
+                }
+                const distance = calculateDistance(gameState.playerPosition, village.id);
+                const travelTime = calculateTravelTime(distance, attackTroops);
+                gameState.incomingAttacks.push({
+                    fromVillageIndex: village.id,
+                    troops: attackTroops,
+                    arrivalTime: now + travelTime * 1000,
+                    attackType: 'attack'
+                });
+                village._lastEnemyAttack = now;
+                addBattleLog(`⚠️ <span class="incoming">${village.name} enviou tropas contra você!</span> Chegam em ${travelTime}s`);
+            }
+        }
+        saveGame();
+    }, 10000);
+}
+
+// ================== RENDERIZAÇÃO ==================
+function renderResources() {
+    document.getElementById('wood').textContent = Math.floor(gameState.resources.wood);
+    document.getElementById('clay').textContent = Math.floor(gameState.resources.clay);
+    document.getElementById('iron').textContent = Math.floor(gameState.resources.iron);
+    document.getElementById('pop').textContent = calculateUsedPopulation();
+    document.getElementById('maxPop').textContent = gameState.maxPopulation;
+    document.getElementById('totalTroops').textContent = Object.values(gameState.troops).reduce((a,b)=>a+b,0);
+}
+
+function renderBuildings() {
+    for (const [key, building] of Object.entries(gameState.buildings)) {
+        const lvlEl = document.getElementById(key + 'Level');
+        const costEl = document.getElementById(key + 'Cost');
+        const queueEl = document.getElementById(key + 'Queue');
+        if (lvlEl) lvlEl.textContent = building.level;
+        if (costEl) {
+            const cost = getBuildingCost(key);
+            costEl.textContent = `${cost.wood}/${cost.clay}/${cost.iron}`;
+        }
+        if (queueEl) queueEl.textContent = getFormattedQueueTime(key);
+    }
+    document.getElementById('playerPoints').textContent = calculatePlayerPoints();
+    document.getElementById('militaryPower').textContent = calculateMilitaryPower(gameState.troops);
+
+    // Mostrar/esconder botão da muralha
+    const wallBtn = document.getElementById('wallBtn');
+    if (wallBtn) {
+        wallBtn.textContent = gameState.buildings.wall.level === 0 ? 'Construir' : 'Melhorar';
+    }
+}
+
+function renderTroops() {
+    for (const [type, stats] of Object.entries(gameState.troopStats)) {
+        const countEl = document.getElementById(type + 'Count');
+        const costEl = document.getElementById(type + 'Cost');
+        if (countEl) countEl.textContent = gameState.troops[type] || 0;
+        if (costEl) {
+            const cost = getTroopCost(type);
+            costEl.textContent = `${cost.wood}/${cost.clay}/${cost.iron}`;
+        }
+    }
+}
+
+function renderMap() {
+    const grid = document.getElementById('mapGrid');
+    const { cols, rows } = gameState.mapSize;
+    const playerIndex = gameState.playerPosition.y * cols + gameState.playerPosition.x;
+    let html = '';
+    for (let i = 0; i < rows * cols; i++) {
+        const village = gameState.mapVillages[i];
+        const isPlayer = (i === playerIndex);
+        const isSelected = (i === gameState.selectedVillageIndex);
+        const hasResources = village.resources.wood > 0 || village.resources.clay > 0 || village.resources.iron > 0;
+        const isRegenerating = village.lastSacked > 0 && !hasResources;
+
+        // Verificar ataques
+        const incomingToHere = gameState.outgoingAttacks.filter(a => a.targetIndex === i && !a.processed).length;
+        const incomingToPlayer = gameState.incomingAttacks.length;
+
+        let cellClass = 'map-cell';
+        if (isPlayer) cellClass += ' player-village';
+        if (isSelected) cellClass += ' selected-cell';
+
+        html += `<div class="${cellClass}" onclick="selectVillage(${i})" style="${isSelected ? 'border:2px solid #f0c060;box-shadow:0 0 15px rgba(240,192,96,0.7);' : ''}">
+            ${village.icon}
+            <div class="tooltip">
+                ${village.name}<br>
+                Força: ${village.points + village.timesSacked * 5}<br>
+                ${isPlayer ? '🏰 SUA ALDEIA' : (hasResources ? '🟢 Recursos' : (isRegenerating ? '🔄 Regenerando' : '📭 Saqueada'))}
+                ${village.wallLevel > 0 ? `<br>🧱 Muralha Nv ${village.wallLevel}` : ''}
+            </div>
+            ${!isPlayer && hasResources ? '<span class="indicator">💰</span>' : ''}
+            ${!isPlayer && isRegenerating ? '<span class="indicator">🔄</span>' : ''}
+            ${incomingToHere > 0 ? '<span class="incoming-attack">⚔️</span>' : ''}
+            ${isPlayer && incomingToPlayer > 0 ? '<span class="incoming-attack">⚠️</span>' : ''}
+        </div>`;
+    }
+    grid.innerHTML = html;
+}
+
+function renderSelectedInfo() {
+    const infoDiv = document.getElementById('selectedInfo');
+    if (gameState.selectedVillageIndex === null) {
+        infoDiv.innerHTML = '<span style="color:#888;">Clique em uma aldeia no mapa</span>'; return;
+    }
+    const playerIndex = gameState.playerPosition.y * gameState.mapSize.cols + gameState.playerPosition.x;
+    const village = gameState.mapVillages[gameState.selectedVillageIndex];
+    const isPlayer = (gameState.selectedVillageIndex === playerIndex);
+
+    if (isPlayer) {
+        infoDiv.innerHTML = `
+            <b>🏰 ${village.name} (Sua Aldeia)</b><br>
+            Força: ${calculatePlayerPoints()} | Muralha: Nv ${gameState.buildings.wall.level}<br>
+            <span style="color:#aaa;">Centro do seu império</span>`;
+        return;
+    }
+
+    const distance = calculateDistance(gameState.playerPosition, gameState.selectedVillageIndex);
+    const availableTroops = getAvailableTroops();
+    const travelTime = calculateTravelTime(distance, availableTroops);
+    const now = Date.now();
+    const onCooldown = gameState.cooldowns[village.id] && now < gameState.cooldowns[village.id];
+    const hasResources = village.resources.wood > 0 || village.resources.clay > 0 || village.resources.iron > 0;
+    const totalEnemyTroops = Object.values(village.troops).reduce((a,b)=>a+b,0);
+
+    // Verificar se há ataque em andamento para esta aldeia
+    const ongoingAttack = gameState.outgoingAttacks.find(a => a.targetIndex === gameState.selectedVillageIndex && !a.processed);
+
+    let spyHtml = '';
+    if (village.spyInfo && (Date.now() - village.spyInfo.revealedAt) < 120000) {
+        spyHtml = `<br><span style="color:#9b59b6;">🕵️ Info: ${Object.entries(village.spyInfo.troops).map(([t,c])=>`${gameState.troopStats[t].icon}${c}`).join(' ')} | 🧱Muralha Nv${village.spyInfo.wallLevel}</span>`;
+    }
+
+    const typeNames = { attack: 'Ataque', raid: 'Saque Rápido', spy: 'Espionagem', siege: 'Cerco' };
+    infoDiv.innerHTML = `
+        <b>${village.icon} ${village.name}</b> | Distância: ${distance} | ⏱️ Ida: ${travelTime}s<br>
+        Força: ${village.points + village.timesSacked * 5} | Tropas: ~${totalEnemyTroops} | 🧱 Muralha Nv ${village.wallLevel}<br>
+        Recursos: 🪵${Math.floor(village.resources.wood)} ⛏️${Math.floor(village.resources.clay)} 🔩${Math.floor(village.resources.iron)}
+        ${spyHtml}<br>
+        ${ongoingAttack ? '<span style="color:#e67e22;">⚔️ Ataque em andamento!</span><br>' : ''}
+        ${onCooldown ? `<span style="color:#ff9800;">⏳ Cooldown: ${Math.ceil((gameState.cooldowns[village.id] - now)/1000)}s</span><br>` : ''}
+        <button class="btn-attack" onclick="sendAttack('attack')" ${(ongoingAttack || onCooldown) ? 'disabled' : ''}>⚔️ Ataque Normal</button>
+        <button class="btn-raid" onclick="sendAttack('raid')" ${(ongoingAttack || onCooldown || !hasResources) ? 'disabled' : ''}>💨 Saque Rápido</button>
+        <button class="btn-spy" onclick="sendAttack('spy')" ${(ongoingAttack || onCooldown) ? 'disabled' : ''}>🕵️ Espionar</button>
+        <button class="btn-siege" onclick="sendAttack('siege')" ${(ongoingAttack || onCooldown) ? 'disabled' : ''}>🐏 Cercar</button>
+    `;
+}
+
+function renderBattleLog() {
+    const logDiv = document.getElementById('battleLog');
+    const recent = gameState.battleLog.slice(-8);
+    logDiv.innerHTML = '📜 Registro:<br>' + (recent.length > 0 ? recent.map(m => '• ' + m).join('<br>') : '<span style="color:#888;">Pronto!</span>');
+}
+
+function renderAll() {
+    renderResources();
+    renderBuildings();
+    renderTroops();
+    renderMap();
+    renderSelectedInfo();
+    renderBattleLog();
+}
+
+function calculatePlayerPoints() {
+    const b = gameState.buildings;
+    return b.headquarters.level * 10 + b.barracks.level * 7 + b.farm.level * 5 + b.wall.level * 8 + 26;
+}
+
+function addBattleLog(message) {
+    gameState.battleLog.push(message);
+    if (gameState.battleLog.length > 20) gameState.battleLog.shift();
+}
+
+// ================== PERSISTÊNCIA ==================
+function saveGame() {
+    const saveData = {
+        playerPosition: gameState.playerPosition,
+        resources: gameState.resources,
+        buildings: gameState.buildings,
+        buildQueue: gameState.buildQueue,
+        troops: gameState.troops,
+        outgoingAttacks: gameState.outgoingAttacks,
+        incomingAttacks: gameState.incomingAttacks,
+        mapVillages: gameState.mapVillages.map(v => ({
+            ...v,
+            spyInfo: v.spyInfo ? { ...v.spyInfo, troops: { ...v.spyInfo.troops }, resources: { ...v.spyInfo.resources } } : null
+        })),
+        cooldowns: gameState.cooldowns,
+        battleLog: gameState.battleLog.slice(-30),
+        maxPopulation: gameState.maxPopulation,
+        population: gameState.population
+    };
+    localStorage.setItem('tribalWarsFullSave', JSON.stringify(saveData));
+}
+
+function loadGame() {
+    const saved = localStorage.getItem('tribalWarsFullSave');
+    if (saved) {
+        try {
+            const data = JSON.parse(saved);
+            gameState.playerPosition = data.playerPosition || gameState.playerPosition;
+            gameState.resources = data.resources || gameState.resources;
+            gameState.buildings = data.buildings || gameState.buildings;
+            gameState.buildQueue = data.buildQueue || {};
+            gameState.troops = data.troops || { spear:0, sword:0, knight:0, archer:0, scout:0, ram:0 };
+            gameState.outgoingAttacks = data.outgoingAttacks || [];
+            gameState.incomingAttacks = data.incomingAttacks || [];
+            gameState.mapVillages = data.mapVillages || null;
+            gameState.cooldowns = data.cooldowns || {};
+            gameState.battleLog = data.battleLog || [];
+            gameState.maxPopulation = data.maxPopulation || 50;
+            gameState.population = data.population || 0;
+        } catch (e) { console.log('Erro ao carregar save.'); }
+    }
+}
+
+initGame();
+console.log('⚔️ Tribal Wars Completo iniciado! Tropas, espionagem, cerco e IA inimiga ativos.');
+</script>
+</body>
+</html>
